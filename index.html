@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mobile-friendly Sidebar</title>
+  <style>
+    :root{
+      --sidebar-w: 80vw;
+      --sidebar-max: 300px;
+      --t: 350ms cubic-bezier(0.2,0.8,0.2,1);
+    }
+
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;}
+
+    /* Sidebar (hidden by transform) */
+    .sidebar{
+      position: fixed;
+      inset: 0 auto 0 0;              /* top:0; right:auto; bottom:0; left:0; */
+      width: var(--sidebar-w);
+      max-width: var(--sidebar-max);
+      height: 100%;
+      background:#222;
+      color:#fff;
+      padding: 60px 16px;
+      transform: translateX(-100%);   /* hide by moving fully left */
+      -webkit-transform: translateX(-100%);
+      transition: transform var(--t);
+      -webkit-transition: -webkit-transform var(--t);
+      will-change: transform;         /* hint to browser for smoothness */
+      z-index:1000;
+      box-shadow: 4px 0 16px rgba(0,0,0,0.35);
+    }
+
+    .sidebar.active{
+      transform: translateX(0);
+      -webkit-transform: translateX(0);
+    }
+
+    .sidebar a{
+      display:block;
+      padding:12px 10px;
+      text-decoration:none;
+      color: #fff;
+      border-radius:6px;
+      margin-bottom:6px;
+    }
+    .sidebar a:hover{background: rgba(255,255,255,0.06);}
+
+    /* overlay shown when sidebar open (closes on tap) */
+    .overlay{
+      position: fixed;
+      inset:0;
+      background: rgba(0,0,0,0.35);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity var(--t);
+      z-index:900;
+    }
+    .overlay.active{
+      opacity:1;
+      pointer-events:auto;
+    }
+
+    /* content shifts using transform (preferred on mobile) */
+    .content{
+      min-height:100vh;
+      padding: 20px;
+      transition: transform var(--t);
+      -webkit-transition: transform var(--t);
+    }
+
+    /* shift the content by exact sidebar width when open;
+       use min() for larger screens so it doesn't overshoot */
+    .content.shift{
+      transform: translateX(min(var(--sidebar-w), var(--sidebar-max)));
+      -webkit-transform: translateX(min(var(--sidebar-w), var(--sidebar-max)));
+    }
+
+    .toggle-btn{
+      position: fixed;
+      left: 14px;
+      top: 14px;
+      z-index:1100;
+      background:#007bff;
+      color:#fff;
+      border:0;
+      padding:10px 12px;
+      border-radius:6px;
+      cursor:pointer;
+      touch-action: manipulation; /* helps with mobile tap responsiveness */
+    }
+    .toggle-btn:active{transform: scale(.98);}
+
+    /* small responsive tweaks */
+    @media (min-width:900px){
+      :root{ --sidebar-w: 260px; } /* wider desktop sidebar */
+    }
+
+    /* Respect reduced-motion preferences (accessibility) */
+    @media (prefers-reduced-motion: reduce){
+      .sidebar, .content, .overlay, .toggle-btn { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar" id="sidebar" aria-hidden="true">
+    <a href="#">Home</a>
+    <a href="#">Features</a>
+    <a href="#">Pricing</a>
+    <a href="#">Contact</a>
+  </div>
+
+  <div class="overlay" id="overlay" aria-hidden="true"></div>
+
+  <div class="content" id="content">
+    <button id="toggleBtn" class="toggle-btn" aria-expanded="false">☰ Menu</button>
+    <h1>Content area</h1>
+    <p>Tap the menu button — the sidebar will slide in smoothly on phones and desktops.</p>
+  </div>
+
+  <script>
+    // Small JS to toggle classes; works with touch and click
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const content = document.getElementById('content');
+    const btn = document.getElementById('toggleBtn');
+
+    function openSidebar(){
+      sidebar.classList.add('active');
+      overlay.classList.add('active');
+      content.classList.add('shift');
+      btn.setAttribute('aria-expanded','true');
+      sidebar.setAttribute('aria-hidden','false');
+    }
+    function closeSidebar(){
+      sidebar.classList.remove('active');
+      overlay.classList.remove('active');
+      content.classList.remove('shift');
+      btn.setAttribute('aria-expanded','false');
+      sidebar.setAttribute('aria-hidden','true');
+    }
+    btn.addEventListener('click', ()=> {
+      sidebar.classList.contains('active') ? closeSidebar() : openSidebar();
+    });
+    overlay.addEventListener('click', closeSidebar);
+
+    // close sidebar on Escape (keyboard)
+    document.addEventListener('keydown', (e)=> { if(e.key === 'Escape') closeSidebar(); });
+  </script>
+</body>
+</html>
